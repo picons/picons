@@ -1,6 +1,6 @@
 import os
 import unicodedata
-from os.path import dirname, isfile, realpath, sep, splitext
+from os.path import basename, dirname, isfile, realpath, sep, splitext
 import re
 import sys
 
@@ -35,13 +35,27 @@ def error(msg):
 
 
 dir_path = dirname(realpath(__file__))
-filename = "utf8snp.index"
-file_path = f"{dir_path}{sep}..{sep}..{sep}build-source{sep}{filename}"
+build_source = realpath(f"{dir_path}{sep}..{sep}..{sep}build-source")
 
-in_repo = isfile(file_path)
+# Optional argument: which index file to clean and sort.
+#   (none)          build-source/utf8snp.index
+#   uk-roi          build-source/uk-roi_utf8snp.index
+#   path/to/file    that file
+arg = sys.argv[1] if len(sys.argv) > 1 else None
+if arg is None:
+	file_path = f"{build_source}{sep}utf8snp.index"
+	if not isfile(file_path):  # tool not running from the repo, test /tmp
+		file_path = f"{sep}tmp{sep}utf8snp.index"
+else:
+	candidates = [arg, f"{build_source}{sep}{arg}", f"{build_source}{sep}{arg}_utf8snp.index"]
+	file_path = next((c for c in candidates if isfile(c)), arg)
 
-if not in_repo:  # tool not running from the repo, test /tmp
-	file_path = f"{sep}tmp{sep}{filename}"
+file_path = realpath(file_path)
+filename = basename(file_path)
+
+# Files inside the repo's build-source folder are saved in place,
+# anything else is saved next to the original as <file>.cleaned
+in_repo = dirname(file_path) == build_source
 
 SRP_RE = re.compile(r"^[0-9A-F]+_[0-9A-F]+_[0-9A-F]+_[0-9A-F]{6,}$", re.IGNORECASE)
 
@@ -133,7 +147,7 @@ for lineno, raw_line in enumerate(raw_bytes.splitlines(keepends=True), start=1):
 
 if fatal_encoding:
 	print()
-	print(f"  {RED}{BOLD}Aborted:{RST} file contains corrupted/unreadable text -- file not modified. Fix the utf8snp.index file and re-run.\n")
+	print(f"  {RED}{BOLD}Aborted:{RST} file contains corrupted/unreadable text -- file not modified. Fix the {filename} file and re-run.\n")
 	sys.exit(1)
 
 orig = "".join(decoded_lines)
@@ -208,11 +222,11 @@ for i, line in enumerate(orig.splitlines(), start=1):
 if missing_eq or invalid_srp or invalid_logo:
 	print()
 	if missing_eq:
-		print(f"  {RED}{BOLD}Aborted:{RST} {missing_eq} line(s) missing '=' sign -- file not modified. Fix the utf8snp.index file and re-run.")
+		print(f"  {RED}{BOLD}Aborted:{RST} {missing_eq} line(s) missing '=' sign -- file not modified. Fix the {filename} file and re-run.")
 	if invalid_srp:
-		print(f"  {RED}{BOLD}Aborted:{RST} {invalid_srp} invalid SRP-style entry(ies) found -- file not modified. Fix the utf8snp.index file and re-run.")
+		print(f"  {RED}{BOLD}Aborted:{RST} {invalid_srp} invalid SRP-style entry(ies) found -- file not modified. Fix the {filename} file and re-run.")
 	if invalid_logo:
-		print(f"  {RED}{BOLD}Aborted:{RST} {invalid_logo} invalid logo name(s) found -- file not modified. Fix the utf8snp.index file and re-run.")
+		print(f"  {RED}{BOLD}Aborted:{RST} {invalid_logo} invalid logo name(s) found -- file not modified. Fix the {filename} file and re-run.")
 	print()
 	sys.exit(1)
 
