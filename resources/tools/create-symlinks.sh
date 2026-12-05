@@ -3,6 +3,7 @@
 location=$1
 temp=$2
 style=$3
+indexarg=$4
 
 echo "#!/bin/sh" > $temp/create-symlinks.sh
 chmod 755 $temp/create-symlinks.sh
@@ -112,11 +113,26 @@ if [[ $style = "srp-full" ]]; then
     done
 fi
 
-##############################################
-## Create symlinks using only utf8snp-index ##
-##############################################
+##########################################################################################
+## Create symlinks using only utf8snp-index                                             ##
+## Optional 4th argument: which index to use, e.g. uk-roi reads uk-roi_utf8snp.index.   ##
+## Several names separated by commas are merged, e.g. uk-roi,germany.                   ##
+## If a channel name is in more than one file, the first one listed wins.               ##
+##########################################################################################
 if [[ $style = "utf8snp-full" ]]; then
-    sed '1!G;h;$!d' $location/build-source/utf8snp.index | while read line ; do
+    indexfiles=()
+    if [[ -z $indexarg ]]; then
+        indexfiles+=("$location/build-source/utf8snp.index")
+    else
+        IFS=',' read -ra indexnames <<< "$indexarg"
+        for indexname in "${indexnames[@]}"; do
+            indexfiles+=("$location/build-source/${indexname}_utf8snp.index")
+        done
+    fi
+    ## Join the index files (adding a newline after any file that lacks one) and read the
+    ## whole list backwards. Each link overwrites an earlier one with the same name, so the
+    ## first index listed is linked last and wins.
+    sed -s -e '$a\' "${indexfiles[@]}" | sed '1!G;h;$!d' | while read line ; do
         # for utf8snp we split on last occurance of = because the channel name may contain =, and that is valid
         split_char="="
         logo_utf8snp="${line##*${split_char}}"

@@ -9,24 +9,40 @@ temp=$(mktemp -d --suffix=.picons)
 logfile=$(mktemp --suffix=.picons.log)
 echo "$(date +'%H:%M:%S') - INFO: Log file located at: $logfile"
 
-####################################################
-## --name=X : must match the name used in step 1. ##
-##                                                ##
-## Example - build the astra-1-and-2 package      ##
-## created in step 1:                             ##
-##                                                ##
-## ./2-build-picons.sh srp --name=astra-1-and-2   ##
-##                                                ##
-## Package selection flags (all optional):        ##
-##                                                ##
-## --no-ipk       do not create ipk files         ##
-## --no-hardlink  do not create hardlink tar file ##
-## --no-symlink   do not create symlink tar file  ##
-## --ipk-only     only create ipk files           ##
-##                (= --no-hardlink --no-symlink)  ##
-####################################################
+##########################################################################################
+## --name=X : must match the name used in step 1.                                       ##
+##                                                                                      ##
+## Example - build the astra-1-and-2 package created in step 1:                         ##
+##                                                                                      ##
+## ./2-build-picons.sh srp --name=astra-1-and-2                                         ##
+##                                                                                      ##
+## Example - build from a named utf8snp index                                           ##
+## (build-source/uk-roi_utf8snp.index):                                                 ##
+##                                                                                      ##
+## ./2-build-picons.sh utf8snp-full --indexname=uk-roi                                  ##
+##                                                                                      ##
+## Several utf8snp indexes merged into ONE package (the first one                       ##
+## listed wins if a channel name is in more than one):                                  ##
+##                                                                                      ##
+## ./2-build-picons.sh utf8snp-full --indexname=uk-roi,germany                          ##
+##                                                                                      ##
+## Choose the package name yourself (default is the --indexname                         ##
+## value, here it would be uk-roi-germany):                                             ##
+##                                                                                      ##
+## ./2-build-picons.sh utf8snp-full --indexname=uk-roi,germany --packagename=uk-de      ##
+##                                                                                      ##
+## Package selection flags (all optional):                                              ##
+##                                                                                      ##
+## --no-ipk       do not create ipk files                                               ##
+## --no-hardlink  do not create hardlink tar file                                       ##
+## --no-symlink   do not create symlink tar file                                        ##
+## --ipk-only     only create ipk files                                                 ##
+##                (= --no-hardlink --no-symlink)                                        ##
+##########################################################################################
 
 buildname=""
+indexarg=""
+packagearg=""
 noipk="false"
 nohardlink="false"
 nosymlink="false"
@@ -34,6 +50,8 @@ args=()
 for arg in "$@"; do
     case $arg in
         --name=*)      buildname=${arg#--name=} ;;
+        --indexname=*) indexarg=${arg#--indexname=} ;;
+        --packagename=*) packagearg=${arg#--packagename=} ;;
         --no-ipk)      noipk="true" ;;
         --no-hardlink) nohardlink="true" ;;
         --no-symlink)  nosymlink="true" ;;
@@ -42,6 +60,14 @@ for arg in "$@"; do
     esac
 done
 set -- "${args[@]}"
+
+## packagelabel is the name that goes into the package name, the version and the
+## output folder. It is the --packagename if you gave one, otherwise the --indexname
+## (or --name) with commas turned into hyphens, e.g. uk-roi,germany -> uk-roi-germany.
+## Any other character that is not a letter, digit or hyphen also becomes a hyphen,
+## because package names cannot contain underscores. Index file names are not changed.
+packagelabel=${packagearg:-${indexarg:-$buildname}}
+packagelabel=${packagelabel//[^A-Za-z0-9-]/-}
 
 ###########################
 ## Check path for spaces ##
@@ -156,6 +182,21 @@ else
     style=$1
 fi
 
+##########################################################################################
+## --indexname chooses index files, and only works with utf8snp-full.                   ##
+## --name is only for servicelist builds (it must match step 1).                        ##
+## If the two are mixed up we stop with a message.                                      ##
+##########################################################################################
+
+if [[ -n $indexarg ]] && [[ $style != "utf8snp-full" ]]; then
+    echo "$(date +'%H:%M:%S') - ERROR: --indexname only works with utf8snp-full"
+    exit 1
+fi
+if [[ $style = "utf8snp-full" ]] && [[ -n $buildname ]]; then
+    echo "$(date +'%H:%M:%S') - ERROR: utf8snp-full does not use --name, use --indexname=<name> to pick the index file"
+    exit 1
+fi
+
 #############################################
 ## Check if previously chosen style exists ##
 #############################################
@@ -177,11 +218,37 @@ if [[ ! $style = "srp-full" ]] && [[ ! $style = "snp-full" ]] && [[ ! $style = "
     fi
 fi
 
+##########################################################################################
+## Check that the index files exist.                                                    ##
+## --indexname=uk-roi means build-source/uk-roi_utf8snp.index                           ##
+##########################################################################################
+
+if [[ $style = "utf8snp-full" ]] && [[ -n $indexarg ]]; then
+    IFS=',' read -ra indexnames <<< "$indexarg"
+    for idx in "${indexnames[@]}"; do
+        namedindex=$location/build-source/${idx}_utf8snp.index
+        if [[ ! -f $namedindex ]]; then
+            echo "$(date +'%H:%M:%S') - ERROR: Index file not found: $namedindex"
+            exit 1
+        fi
+        echo "$(date +'%H:%M:%S') - INFO: Using index: ${idx}_utf8snp.index"
+    done
+fi
+
 ###########################################
 ## Cleanup binaries folder and re-create ##
 ###########################################
 
-binaries=$location/build-output/binaries-$style
+## packagestyle is the first part of the package name, e.g. utf8snp-full or srp.
+## It is normally the same as the style you typed. The one difference: a build from
+## named index files (--indexname) only uses part of the full index, so "full" is
+## left out: utf8snp-uk-roi, not utf8snp-full-uk-roi.
+packagestyle=$style
+if [[ $style = "utf8snp-full" ]] && [[ -n $indexarg ]]; then packagestyle=utf8snp; fi
+
+## Each named build gets its own output folder, so building one never deletes another
+## (e.g. binaries-utf8snp-uk-roi-germany).
+binaries=$location/build-output/binaries-$packagestyle${packagelabel:+-$packagelabel}
 if [[ -d $binaries ]]; then rm -rf $binaries; fi
 mkdir $binaries
 
@@ -199,7 +266,7 @@ else
     commitdate=$(date --utc --date=@$($epoch) +'%Y-%m-%d--%H-%M-%S')
     timestamp=$(date --utc --date=@$($epoch) +'%Y%m%d%H%M.%S')
 fi
-version=${buildname:+$buildname-}$commitdate
+version=${packagelabel:+$packagelabel-}$commitdate
 echo "$(date +'%H:%M:%S') - INFO: Version: $version"
 
 #############################################
@@ -219,8 +286,10 @@ fi
 ## Create symlinks ##
 #####################
 
+## A --name build uses its own named servicelist file. The -full styles read an
+## index directly, so there is no servicelist to swap in.
 plainfile=$location/build-output/servicelist-enigma2-$style.txt
-if [[ -n $buildname ]]; then
+if [[ -n $buildname ]] && [[ $style != *-full ]]; then
     namedfile=$location/build-output/servicelist-enigma2-$style-$buildname.txt
     if [[ -f $plainfile ]]; then
         restorefile=$(mktemp --suffix=.servicelist.bak)
@@ -233,7 +302,7 @@ if [[ -n $buildname ]]; then
 fi
 
 echo "$(date +'%H:%M:%S') - EXECUTING: Creating symlinks"
-$location/resources/tools/create-symlinks.sh $location $temp $style
+$location/resources/tools/create-symlinks.sh $location $temp $style $indexarg
 
 ####################################################################
 ## Start the actual conversion to picons and creation of packages ##
@@ -261,8 +330,9 @@ grep -v -e '^#' -e '^$' $backgroundsconf | while read lines ; do
     type=${line[2]}
     background=${line[3]}
     tag=$2
-    packagenamenoversion=$style$tag.$resolution-$resize.$type.on.$background
-    packagename=$style$tag.$resolution-$resize.$type.on.${background}_${version}
+    ## the label goes after the style, so named packages never share a name with the plain ones
+    packagenamenoversion=$packagestyle${packagelabel:+-$packagelabel}$tag.$resolution-$resize.$type.on.$background
+    packagename=$packagestyle${packagelabel:+-$packagelabel}$tag.$resolution-$resize.$type.on.${background}_${version}
     mkdir -p $temp/package/picon/logos
     echo "$(date +'%H:%M:%S') - EXECUTING: Creating picons: $packagenamenoversion"
     echo "$logocollection" | while read logoname ; do
@@ -328,7 +398,7 @@ HomePage: https://github.com/picons
 License: unknown
 Priority: optional
 EOF
-        if [[ "$style" == "utf8snp" ]] || [[ "$style" == "utf8snp-full" ]]; then
+        if [[ -z $packagelabel ]] && { [[ "$style" == "utf8snp" ]] || [[ "$style" == "utf8snp-full" ]]; }; then
             echo "Provides: enigma2-plugin-picons-snp-${packagenamenoversion:8}" >> $temp/package/CONTROL/control
             echo "Replaces: enigma2-plugin-picons-snp-${packagenamenoversion:8}" >> $temp/package/CONTROL/control
             echo "Conflicts: enigma2-plugin-picons-snp-${packagenamenoversion:8}" >> $temp/package/CONTROL/control
@@ -355,5 +425,5 @@ done
 ######################################
 
 if [[ -d $temp ]]; then rm -rf $temp; fi
-echo "$(date +'%H:%M:%S') - INFO: Finished building $style!"
+echo "$(date +'%H:%M:%S') - INFO: Finished building $packagestyle${packagelabel:+-$packagelabel}!"
 exit 0
