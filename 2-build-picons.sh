@@ -425,5 +425,5 @@ done
 ######################################
 
 if [[ -d $temp ]]; then rm -rf $temp; fi
-echo "$(date +'%H:%M:%S') - INFO: Finished building $style!"
+echo "$(date +'%H:%M:%S') - INFO: Finished building $packagestyle${packagelabel:+-$packagelabel}!"
 exit 0
