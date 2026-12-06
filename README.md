@@ -106,6 +106,19 @@ The same two builds, done interactively instead of with `--filter=`/`--name=`:
 
 `2-build-picons.sh` always needs `--name=` to pick which build to package, whichever way you built the servicelist.
 
+**Building UTF8SNP from a named index file**
+You can build a package from a smaller index file kept in `build-source`. Name it `<name>_utf8snp.index` (always an underscore before `utf8snp.index`, hyphens inside the name if needed), for example `uk-roi_utf8snp.index`. No servicelist step is needed:
+
+```shell
+./2-build-picons.sh utf8snp-full --indexname=uk-roi
+```
+
+Only the logos listed in that file are built. The package is named `utf8snp-uk-roi...` and is written to its own folder, `build-output/binaries-utf8snp-uk-roi`. (Building the whole index with `./2-build-picons.sh utf8snp-full` keeps `full` in the name.)
+
+To merge several index files into one package, separate the names with a comma, e.g. `--indexname=uk-roi,germany`. If a channel name is in more than one file, the first one listed wins.
+
+To choose the package name yourself, add `--packagename=`, e.g. `--indexname=uk-roi,germany --packagename=uk-de` gives `utf8snp-uk-de...`. Add `--ipk-only` to build just the ipk files and skip the tar files.
+
 
 ## SNP - SERVICE NAME PICONS
 
@@ -243,6 +256,7 @@ Possible output files and folders:
 binaries-utf8snp/
 binaries-snp/
 binaries-srp/
+binaries-<style>-<name>/  # only when built with --name= or --indexname=
 servicelist-enigma2-utf8snp.txt
 servicelist-enigma2-snp.txt
 servicelist-enigma2-srp.txt
