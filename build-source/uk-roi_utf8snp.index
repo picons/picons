@@ -141,6 +141,7 @@ channel 4=channel4
 channel 4 hd=channel4
 channel 4 + 1=channel4plus1
 channel 4+1=channel4plus1
+5=channel5
 5 hd=channel5
 5 +1=channel5plus1
 5+1=channel5plus1
