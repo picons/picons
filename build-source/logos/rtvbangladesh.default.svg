@@ -1,0 +1,53 @@
+<svg width="211.67mm" height="118.14mm" version="1.1" viewBox="0 0 211.67 118.14" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+  <linearGradient id="b" x1="-93.173" x2="-13.534" y1="150.34" y2="150.34" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#00b4e3" offset="0"/>
+   <stop stop-color="#0393d7" offset=".1858"/>
+   <stop stop-color="#005ca9" offset=".42421"/>
+   <stop stop-color="#0059ab" offset="1"/>
+  </linearGradient>
+  <linearGradient id="a" x1="-77.764" x2="-15.403" y1="150.86" y2="150.86" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#0658ac" offset="0"/>
+   <stop stop-color="#01a4e7" offset=".73483"/>
+   <stop stop-color="#8cd5f8" offset=".93738"/>
+   <stop stop-color="#fff" offset="1"/>
+  </linearGradient>
+  <linearGradient id="c" x1="-71.561" x2="-19.828" y1="151.99" y2="151.99" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#027ec7" offset="0"/>
+   <stop stop-color="#9ddbf9" offset="1"/>
+  </linearGradient>
+  <filter id="f" x="0" y="0" width="1.0106" height="1.0205" color-interpolation-filters="sRGB">
+   <feFlood flood-color="rgb(0,0,0)" result="flood"/>
+   <feComposite in="flood" in2="SourceGraphic" operator="in" result="composite1"/>
+   <feGaussianBlur in="composite1" result="blur"/>
+   <feOffset dx="1.1" dy="2" result="offset"/>
+   <feComposite in="SourceGraphic" in2="offset" result="composite2"/>
+  </filter>
+  <filter id="e" x="0" y="0" width="1.0551" height="1.05" color-interpolation-filters="sRGB">
+   <feFlood flood-color="rgb(0,0,0)" result="flood"/>
+   <feComposite in="flood" in2="SourceGraphic" operator="in" result="composite1"/>
+   <feGaussianBlur in="composite1" result="blur"/>
+   <feOffset dx="0.3" dy="0.5" result="offset"/>
+   <feComposite in="SourceGraphic" in2="offset" result="composite2"/>
+  </filter>
+  <filter id="d" x="0" y="0" width="1.0385" height="1.0656" color-interpolation-filters="sRGB">
+   <feFlood flood-color="rgb(0,0,0)" result="flood"/>
+   <feComposite in="flood" in2="SourceGraphic" operator="in" result="composite1"/>
+   <feGaussianBlur in="composite1" result="blur"/>
+   <feOffset dx="0.3" dy="0.5" result="offset"/>
+   <feComposite in="SourceGraphic" in2="offset" result="composite2"/>
+  </filter>
+ </defs>
+ <g transform="translate(-.48005 -3.5238)">
+  <g transform="matrix(2.6578 0 0 2.6578 248.12 -336.98)" stroke-width=".27893">
+   <path d="m-13.534 150.34a39.82 22.225 0 0 1-39.82 22.225 39.82 22.225 0 0 1-39.82-22.225 39.82 22.225 0 0 1 39.82-22.225 39.82 22.225 0 0 1 39.82 22.225z" fill="url(#b)" fill-rule="evenodd" stroke-width=".0738"/>
+   <path d="m-15.403 150.86a31.181 17.434 0 0 1-31.181 17.434 31.181 17.434 0 0 1-31.181-17.434 31.181 17.434 0 0 1 31.181-17.434 31.181 17.434 0 0 1 31.181 17.434z" fill="url(#a)" fill-rule="evenodd" stroke-width=".074078"/>
+   <path d="m-71.561 156.82c17.773 12.027 44.867-0.10202 44.867-0.10202 11.528-6.3311 5.0554-11.859 5.0554-11.859-5.5651-4.4966-18.993-2.6458-18.993-2.6458s17.712 0.95121 12.101 9.5956c-1.842 3.1292-20.995 15.023-43.03 5.0113z" fill="url(#c)" opacity=".76226"/>
+   <g fill="#fff">
+    <path transform="scale(.26458)" d="m-203.14 516.23c-19.989-0.0377-35.256 4.9336-35.256 4.9336-18.929 5.1339-18.66 23.393-18.66 23.393s12.766 2.0539 23.525-0.89257l-0.19727-4.4922c16.731-5.9346 17.867-2.8398 17.867-2.8398 0.25253 4.3562-13.51 22.666-13.51 22.666-7.5761 10.922-13.322 8.0176-13.322 8.0176-6.124 3.7249-9.5332 10.291-9.5332 10.291 7.513 3.0936 4.6719 7.1328 4.6719 7.1328l-13.637 24.623c1.2627 6.1872 6.9023 1.0312 6.9023 1.0312l16.338-25.18 61.25 28.662c4.375-14.464-5.625-20.625-5.625-20.625l-46.25-20.537c47.758-6.1489 60.01-13.968 61.34-15.178 29.494-26.82-15.216-39.045-14.732-38.93-7.3214-1.4955-14.509-2.0636-21.172-2.0762zm0.16016 16.756 27.525 0.125s15.91 2.8418 3.0938 12.754c0 0-20.834 12.501-45.709 15.721z" filter="url(#f)"/>
+    <path d="m-42.813 151.99 2.5558-0.53454-0.50113 2.0546 1.8542 0.0167-0.4009 1.6203-1.8208 0.0167-0.70158 3.8086s-0.08352 0.7684 1.353 0.68487l-0.18375 1.6705-2.0212 0.13363s-1.7205-0.11693-1.5201-1.921l0.91874-4.4266h-1.0691l0.28397-1.5368 1.2361-0.0334z" filter="url(#e)"/>
+    <path d="m-38.119 153.6h2.2551l0.61806 5.4122 2.5558-5.4122h2.372s-4.009 7.6339-4.2429 7.6172-2.2718 0-2.2718 0z" filter="url(#d)"/>
+   </g>
+  </g>
+ </g>
+</svg>
